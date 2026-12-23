@@ -238,6 +238,11 @@ const malformed = PQM.computeQuote({ mode:"flat", productId:"outdoor", pitch:4, 
 ok("malformed customLines dropped silently", malformed.lines.length === baseline.lines.length + 1);
 console.log("     → baseline grand=" + PQM.fmtINR(baseline.grandTotal) + " · with 2 custom=" + PQM.fmtINR(withCustom.grandTotal));
 
+console.log("\n\u2500\u2500 GST 18% flat \u2500\u2500");
+{ const fine = db.products.find(p => p.pitches.filter(x => x.pp <= 1.56).length >= 2) || db.products[0];
+  const s = [...fine.pitches].sort((a,b)=>a.pp-b.pp); const mid = (s[0].pp + s[1].pp) / 2;
+  ok("custom pitch P" + mid + " GST = 18", PQM.priceForPitch(fine, mid).gst === 18); }
+ok("every pitch in the DB at 18%", db.products.every(p => (p.pitches||[]).every(x => +x.gst === 18)));
 console.log("\n── 12 · multi-click bug: pickFit round-trip stability ──");
 // User at 11×8 ft, clicks Optimal → widthFt becomes ~12.60 (built dim rounded).
 // Clicking Optimal AGAIN must return the SAME size, not balloon.
